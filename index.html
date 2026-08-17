@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e8c7ff">
+<title>Mesai Sayacım 💜</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(135deg, #ffd7eb 0%, #edccff 48%, #cdb9ff 100%);
+    color: #6f3d87;
+  }
+  .card {
+    width: min(390px, 100%);
+    padding: 34px 24px 28px;
+    text-align: center;
+    border-radius: 32px;
+    background: rgba(255,255,255,.72);
+    box-shadow: 0 18px 55px rgba(99,55,128,.18);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,.65);
+  }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .08em; opacity: .72; }
+  h1 { margin: 8px 0 2px; font-size: 27px; }
+  #minutes { margin-top: 20px; font-size: 82px; line-height: .95; font-weight: 800; color: #d2529a; }
+  #label { margin-top: 8px; font-size: 14px; font-weight: 800; letter-spacing: .06em; }
+  #timeLeft { margin-top: 20px; font-size: 28px; font-variant-numeric: tabular-nums; font-weight: 700; color: #8853a5; }
+  #now { margin-top: 5px; font-size: 13px; opacity: .65; }
+  .times { display:flex; justify-content:space-between; margin-top:28px; font-size:13px; font-weight:700; }
+  .track { margin-top:10px; height:14px; background:#eadcf5; border-radius:99px; overflow:hidden; }
+  #bar { height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,#ff8fc8,#a879d5); transition:width .5s ease; }
+  #percent { margin-top:9px; font-size:13px; opacity:.72; }
+  #message { margin-top:23px; padding:14px 12px; border-radius:18px; background:rgba(230,190,250,.35); font-weight:750; font-size:16px; }
+  .tiny { margin-top:17px; font-size:11px; opacity:.55; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="eyebrow" id="eyebrow">08:15 → 17:45</div>
+  <h1 id="title">✨ Mesai Sayacım ✨</h1>
+  <div id="minutes">—</div>
+  <div id="label">DAKİKA KALDI</div>
+  <div id="timeLeft">--:--:--</div>
+  <div id="now"></div>
+
+  <div class="times"><span>08:15 ☕️</span><span>17:45 🕊️</span></div>
+  <div class="track"><div id="bar"></div></div>
+  <div id="percent"></div>
+  <div id="message">Hesaplanıyor… 💜</div>
+  <div class="tiny">Türkiye resmî tatilleri + hafta sonları otomatik kontrol edilir.</div>
+</div>
+
+<script>
+function pad(n){ return String(n).padStart(2,'0'); }
+function key(date){
+  return (date.getMonth()+1) + "-" + date.getDate();
+}
+
+function holidayInfo(now){
+  const y = now.getFullYear();
+  const k = key(now);
+
+  const fixed = {
+    "1-1":  ["Yılbaşı", "Mutlu yıllar! Bugün mesai yok 🎉💜"],
+    "4-23": ["23 Nisan Ulusal Egemenlik ve Çocuk Bayramı", "23 Nisan kutlu olsun 🇹🇷✨"],
+    "5-1":  ["Emek ve Dayanışma Günü", "1 Mayıs Emek ve Dayanışma Günü kutlu olsun ✊💜"],
+    "5-19": ["Atatürk’ü Anma, Gençlik ve Spor Bayramı", "19 Mayıs kutlu olsun 🇹🇷✨"],
+    "7-15": ["Demokrasi ve Millî Birlik Günü", "15 Temmuz Demokrasi ve Millî Birlik Günü 🇹🇷"],
+    "8-30": ["Zafer Bayramı", "30 Ağustos Zafer Bayramı kutlu olsun 🇹🇷✨"],
+    "10-29":["Cumhuriyet Bayramı", "29 Ekim Cumhuriyet Bayramı kutlu olsun 🇹🇷❤️"]
+  };
+
+  if (fixed[k]) return {full:true, name:fixed[k][0], msg:fixed[k][1]};
+
+  // 2026 dini bayramları
+  if (y === 2026) {
+    const ramazan = {
+      "3-20":"Ramazan Bayramı 1. Gün",
+      "3-21":"Ramazan Bayramı 2. Gün",
+      "3-22":"Ramazan Bayramı 3. Gün"
+    };
+    if (ramazan[k]) return {full:true, name:ramazan[k], msg:"Ramazan Bayramın kutlu olsun 🌙✨"};
+
+    const kurban = {
+      "5-27":"Kurban Bayramı 1. Gün",
+      "5-28":"Kurban Bayramı 2. Gün",
+      "5-29":"Kurban Bayramı 3. Gün",
+      "5-30":"Kurban Bayramı 4. Gün"
+    };
+    if (kurban[k]) return {full:true, name:kurban[k], msg:"Kurban Bayramın kutlu olsun 🌙💜"};
+
+    // Arife günleri: Türkiye'de öğleden sonra yarım gün
+    if (k === "3-19") return {half:true, name:"Ramazan Bayramı Arifesi", msg:"Arife! Öğleden sonra özgürsün 🌙💜"};
+    if (k === "5-26") return {half:true, name:"Kurban Bayramı Arifesi", msg:"Arife! Öğleden sonra özgürsün 🌙💜"};
+
+    // Cumhuriyet Bayramı 28 Ekim saat 13:00'ten itibaren
+    if (k === "10-28") return {half:true, name:"Cumhuriyet Bayramı Arifesi", msg:"Cumhuriyet Bayramı tatili başlıyor 🇹🇷✨"};
+  }
+
+  return null;
+}
+
+function showHoliday(name, msg){
+  document.getElementById('eyebrow').textContent = name;
+  document.getElementById('title').textContent = '✨ BUGÜN TATİL ✨';
+  document.getElementById('minutes').textContent = '0';
+  document.getElementById('label').textContent = 'MESAİ YOK';
+  document.getElementById('timeLeft').textContent = '💜🕊️💜';
+  document.getElementById('bar').style.width = '100%';
+  document.getElementById('percent').textContent = 'Bugün şirket seni alamaz 😌';
+  document.getElementById('message').textContent = msg;
+}
+
+function update(){
+  const now = new Date();
+  const holiday = holidayInfo(now);
+
+  document.getElementById('now').textContent =
+    now.toLocaleDateString('tr-TR',{day:'2-digit',month:'long',year:'numeric'}) +
+    ' • ' + now.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+  if (holiday && holiday.full) {
+    showHoliday(holiday.name, holiday.msg);
+    return;
+  }
+
+  const day = now.getDay();
+  if(day === 0 || day === 6){
+    showHoliday("Hafta sonu", "BUGÜN MESAİ YOK, NİYE BURADASIN? 😭💜");
+    document.getElementById('percent').textContent = 'Hafta sonu 💅';
+    return;
+  }
+
+  let start = new Date(now); start.setHours(8,15,0,0);
+  let end = new Date(now); end.setHours(17,45,0,0);
+
+  // Yarım günlük resmî tatilde mesai 13:00'te biter
+  if (holiday && holiday.half) {
+    end.setHours(13,0,0,0);
+    document.getElementById('eyebrow').textContent = holiday.name + " • 08:15 → 13:00";
+  } else {
+    document.getElementById('eyebrow').textContent = "08:15 → 17:45";
+  }
+
+  const total = end - start;
+
+  if(now < start){
+    const diff = start - now;
+    setRemaining(diff);
+    document.getElementById('label').textContent = 'MESAİNİN BAŞLAMASINA DAKİKA';
+    document.getElementById('bar').style.width = '0%';
+    document.getElementById('percent').textContent = 'Henüz başlamadı.';
+    document.getElementById('message').textContent = holiday && holiday.half ? holiday.msg : 'Daha özgürsün 😌☕️';
+    return;
+  }
+
+  if(now >= end){
+    if (holiday && holiday.half) {
+      showHoliday(holiday.name, holiday.msg);
+    } else {
+      document.getElementById('title').textContent = '✨ Mesai Sayacım ✨';
+      document.getElementById('minutes').textContent = '0';
+      document.getElementById('label').textContent = 'DAKİKA KALDI';
+      document.getElementById('timeLeft').textContent = '00:00:00';
+      document.getElementById('bar').style.width = '100%';
+      document.getElementById('percent').textContent = 'Bugünün %100’ü tamamlandı.';
+      document.getElementById('message').textContent = 'MESAİ BİTTİ. ÇIK. 🕊️💜';
+    }
+    return;
+  }
+
+  document.getElementById('title').textContent = '✨ Mesai Sayacım ✨';
+  const remaining = end - now;
+  setRemaining(remaining);
+
+  const pct = Math.max(0, Math.min(100, ((now-start)/total)*100));
+  document.getElementById('bar').style.width = pct.toFixed(2) + '%';
+  document.getElementById('percent').textContent = 'Bugünkü mesainin %' + Math.floor(pct) + '’i bitti.';
+
+  const mins = Math.ceil(remaining/60000);
+  let msg = holiday && holiday.half ? holiday.msg : "17:45’e doğru ilerliyoruz… 🫡💜";
+  if(mins <= 30) msg = "ÇIKIŞ KAPISI GÖRÜNDÜ 🏃‍♀️💨";
+  else if(mins <= 60) msg = "SON 1 SAAT 🥹💜";
+  else if(mins <= 180) msg = "3 SAATİN ALTINDAYIZ 😭💜";
+  document.getElementById('message').textContent = msg;
+}
+
+function setRemaining(ms){
+  document.getElementById('minutes').textContent = Math.ceil(ms/60000);
+  document.getElementById('label').textContent = 'DAKİKA KALDI';
+  const sec = Math.max(0, Math.floor(ms/1000));
+  const h = Math.floor(sec/3600);
+  const m = Math.floor((sec%3600)/60);
+  const s = sec%60;
+  document.getElementById('timeLeft').textContent = pad(h)+':'+pad(m)+':'+pad(s);
+}
+
+update();
+setInterval(update,1000);
+</script>
+</body>
+</html>
